@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Model{% endblock %}{% block content %}
+<section class="sec"><div class="wrap"><h1>Model mana yang lebih akurat?</h1>
+<p class="mute">Diuji pada {{ m.nts }} mobil yang tidak dipakai saat melatih.</p>
+<div class="grid2"><div class="tw"><table><thead><tr><th>Metrik</th><th class="n">{{ N.gb }}</th><th class="n">{{ N.rg }}</th></tr></thead><tbody>
+{% for l, g, r, w in rows %}<tr><td>{{ l }}</td><td class="n {% if w == 'gb' %}best{% endif %}">{{ g }}</td><td class="n {% if w == 'rg' %}best{% endif %}">{{ r }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="cb s"><canvas data-cfg="cmp"></canvas></div></div>
+<p class="verdict">{{ verdict }}</p>
+<h2 style="margin-top:2.5rem">Fitur mana yang paling berpengaruh?</h2><p class="mute">Kontribusi tiap fitur terhadap prediksi, dinormalisasi ke 100%.</p>
+<div class="cb t"><canvas data-cfg="imp"></canvas></div>
+{{ cmp|json_script:"cmp" }}{{ imp|json_script:"imp" }}</div></section>{% endblock %}

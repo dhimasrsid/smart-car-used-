@@ -1,0 +1,5 @@
+# hanya untuk melatih ulang model di komputer lokal (tidak dipasang di Vercel)
+-r requirements.txt
+pandas
+numpy
+scikit-learn

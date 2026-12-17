@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Feature engineering{% endblock %}{% block content %}
+<section class="sec"><div class="wrap"><h1>Apa yang dilakukan feature engineering?</h1>
+<p class="mute">Setiap angka di bawah dihitung dari data latih dan dipakai ulang persis sama saat prediksi.</p>
+<div class="tw"><table><thead><tr><th>Langkah</th><th>Detail</th></tr></thead><tbody>
+{% for t, d, on in steps %}<tr {% if not on %}class="off"{% endif %}><td><b>{{ t }}</b>{% if not on %}<br>nonaktif{% endif %}</td><td>{{ d }}</td></tr>{% endfor %}</tbody></table></div>
+<h2 style="margin-top:2rem">Fitur yang dipakai</h2>
+<div class="chips">{% for l, on in feats %}<span class="chip {% if on %}on{% endif %}">{{ l }}</span>{% endfor %}</div>
+<p class="mute">Untuk mengubah fitur, edit daftar ACTIVE di core/fe.py lalu jalankan python train.py.</p>
+<details><summary>Daftar kolom akhir ({{ cols|length }})</summary><p class="mute">{{ cols|join:" · " }}</p></details></div></section>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Prediksi{% endblock %}{% block content %}
+<section class="sec"><div class="wrap"><div class="split">
+<form class="panel form" id="fm" method="get" action="{% url 'prediksi' %}"><h2>Data kendaraan</h2>
+<label>Merek<select name="brand">{% for b in brands %}<option {% if b == form.brand %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+<label>Model<select name="model"><option value="">(tidak spesifik)</option>{% for m in models %}<option {% if m == form.model %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+<label>Tahun produksi<input name="year" type="number" min="1974" max="2026" value="{{ form.year }}" required></label>
+<label>Jarak tempuh (satuan kolom milage)<input name="mileage" type="number" min="0" step="500" value="{{ form.mileage }}" required></label>
+<label>Bahan bakar<select name="fuel">{% for f in fuels %}<option {% if f == form.fuel %}selected{% endif %}>{{ f }}</option>{% endfor %}</select></label>
+<label>Riwayat kecelakaan<select name="acc"><option value="0" {% if form.acc == "0" %}selected{% endif %}>Tidak ada</option><option value="1" {% if form.acc == "1" %}selected{% endif %}>Ada kecelakaan atau kerusakan</option><option value="2" {% if form.acc == "2" %}selected{% endif %}>Tidak diketahui</option></select></label>
+<label>Clean title<select name="clean"><option value="1" {% if form.clean == "1" %}selected{% endif %}>Ya</option><option value="0" {% if form.clean == "0" %}selected{% endif %}>Belum terverifikasi</option></select></label>
+<label>Horizon proyeksi: <output>{{ form.horizon }}</output> tahun<input name="horizon" type="range" min="1" max="10" value="{{ form.horizon }}"></label>
+<label>Pemakaian per tahun: <output>{{ form.annual }}</output><input name="annual" type="range" min="500" max="60000" step="500" value="{{ form.annual }}"></label>
+<p class="hint" id="spec">{{ spec }}</p><button class="btn" type="submit">Hitung proyeksi</button></form>
+<div>{% if error %}<p class="msg w">{{ error }}</p>{% endif %}
+{% if res %}<h1>{{ res.name }}</h1>
+<div class="read"><div class="stat">Perkiraan nilai sekarang<b>{{ res.now }}</b></div><div class="stat">Perkiraan nilai pada {{ res.yr }}<b>{{ res.end }}</b></div></div>
+<p class="mute">Garis tebal: {{ res.best }}, model dengan skor uji terbaik (R² {{ res.r2|floatformat:3 }}). Garis putus-putus: {{ res.other }}.</p>
+<div class="cb"><canvas data-cfg="proj"></canvas></div>{{ res.chart|json_script:"proj" }}
+<div class="tw"><table><thead><tr><th>Tahun</th><th class="n">Gradient Boosting</th><th class="n">Ridge Regression</th></tr></thead><tbody>
+{% for y, g, r in res.rows %}<tr><td>{{ y }}</td><td class="n">{{ g }}</td><td class="n">{{ r }}</td></tr>{% endfor %}</tbody></table></div>
+<h2 style="margin-top:2rem">Saran tindakan</h2><ul class="adv">{% for a in res.advice %}<li class="{{ a.l }}"><b class="tag">{{ a.tag }}</b><div><b>{{ a.t }}.</b> {{ a.d }}</div></li>{% endfor %}</ul>
+{% elif not error %}<h1>Isi data kendaraan, lalu hitung proyeksi nilainya.</h1><p class="mute">Hasil berupa grafik nilai per tahun dari dua model dan saran tindakan otomatis.</p>{% endif %}
+</div></div></div></section>{% endblock %}

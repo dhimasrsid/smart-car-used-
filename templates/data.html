@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Data{% endblock %}{% block content %}
+<section class="sec"><div class="wrap"><h1>Seperti apa datanya?</h1>
+<p class="mute">{{ m.n }} mobil, tahun {{ m.year_min }}–{{ m.year_max }}, median harga Rp {{ m.price_med|floatformat:0 }} juta. Harga dalam juta Rupiah.</p>
+<div class="grid2"><div class="panel"><h3>Median harga, 10 merek terbanyak</h3><div class="cb"><canvas data-cfg="c1"></canvas></div></div>
+<div class="panel"><h3>Median harga menurut tahun produksi</h3><div class="cb"><canvas data-cfg="c2"></canvas></div></div></div>
+<div class="panel" style="margin-top:1.5rem"><h3>Pengaruh riwayat kecelakaan pada median harga</h3><div class="cb s"><canvas data-cfg="c3"></canvas></div></div>
+{{ c1|json_script:"c1" }}{{ c2|json_script:"c2" }}{{ c3|json_script:"c3" }}</div></section>{% endblock %}

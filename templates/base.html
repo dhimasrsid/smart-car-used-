@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Beranda{% endblock %} · Proyeksi Mobil Bekas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}"></head>
+<body>{% with u=request.resolver_match.url_name %}
+<header class="nav"><div class="wrap"><a class="logo" href="{% url 'home' %}">Proyeksi Mobil Bekas</a>
+<nav><a href="{% url 'home' %}" {% if u == 'home' %}class="on"{% endif %}>Beranda</a>
+<a href="{% url 'data' %}" {% if u == 'data' %}class="on"{% endif %}>Data</a>
+<a href="{% url 'transparansi' %}" {% if u == 'transparansi' %}class="on"{% endif %}>Feature engineering</a>
+<a href="{% url 'model' %}" {% if u == 'model' %}class="on"{% endif %}>Model</a>
+<a href="{% url 'prediksi' %}" {% if u == 'prediksi' %}class="on"{% endif %}>Prediksi</a></nav></div></header>{% endwith %}
+{% block content %}{% endblock %}
+<footer><div class="wrap">Proyek mata kuliah Feature Engineering · Django · Chart.js</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script></body></html>

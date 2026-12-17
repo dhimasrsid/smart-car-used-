@@ -1,0 +1,74 @@
+{% extends "base.html" %}{% load static %}{% block content %}
+<section class="drive"><div class="wrap">
+<h1>Geser mobilnya.<br>Lihat harganya turun.</h1>
+<div class="picks" role="group" aria-label="Pilih mobil">{% for d in demo %}<button type="button" aria-pressed="false">{{ d.brand }} {{ d.model }}</button>{% endfor %}</div>
+<div class="stage"><canvas id="gl" aria-label="Jalan 3D nilai mobil, seret ke samping untuk maju"></canvas><div class="dash" aria-live="polite"><div><span id="yr"></span><b id="val"></b></div><p id="loss"></p></div>
+<svg id="road" viewBox="0 0 1000 340" role="img" aria-label="Kurva nilai mobil selama 10 tahun">
+<path id="area"/><path id="lane"/><path id="dash"/><g id="ticks"></g>
+<g id="car"><path class="beam" d="M34 -18L150 -42V6Z"/><path class="body" d="M-36 -10V-22L-22 -25L-8 -40H14L27 -25L37 -21V-10Z"/><circle cx="-20" cy="-9" r="9"/><circle cx="21" cy="-9" r="9"/></g></svg>
+</div>
+<input id="t" type="range" min="0" max="10" step="0.05" value="0" aria-label="Tahun ke depan">
+<p class="mute">Perkiraan {{ best }} untuk spesifikasi tipikal di data, dengan pemakaian median per tahun.</p>
+<a class="btn" id="go" href="{% url 'prediksi' %}">Hitung mobil saya</a>
+</div></section>
+<section class="sec"><div class="wrap">
+<p class="facts">Model belajar dari <b>{{ m.n }}</b> mobil bekas, <b>{{ m.brands }}</b> merek dan <b>{{ m.models }}</b> model. Skor R² uji <b>{{ r2 }}</b>, median galat harga <b>{{ mdape }}%</b>.</p>
+<h2>Dari data mentah ke perkiraan harga</h2>
+<div class="route">
+<details name="r" open><summary>Data</summary><p>Harga, umur, jarak tempuh, riwayat kecelakaan, mesin, dan transmisi. <a href="{% url 'data' %}">Jelajahi data</a></p></details>
+<details name="r"><summary>Feature engineering</summary><p>Teks mesin dan transmisi diurai, nilai hilang diisi, merek dan model di-encode. <a href="{% url 'transparansi' %}">Lihat langkahnya</a></p></details>
+<details name="r"><summary>Dua model</summary><p>Gradient Boosting dan Ridge Regression diuji pada data yang tidak dipakai melatih. <a href="{% url 'model' %}">Bandingkan skor</a></p></details>
+<details name="r"><summary>Prediksi</summary><p>Proyeksi nilai per tahun beserta saran jual atau tahan. <a href="{% url 'prediksi' %}">Hitung sekarang</a></p></details>
+</div></div></section>
+{{ demo|json_script:"demo" }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="{% static 'js/road3d.js' %}"></script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('demo').textContent), $ = i => document.getElementById(i);
+  if (!D.length) return;
+  const nf = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
+  const rp = v => v >= 1000 ? 'Rp ' + nf.format(v / 1000) + ' M' : 'Rp ' + nf.format(Math.round(v)) + ' jt';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const btns = document.querySelectorAll('.picks button'), t = $('t'), svg = $('road');
+  let cur = 0, v = [...D[0].v], frame;
+  const max = () => Math.max(...v) * 1.15;
+  const X = i => 40 + i * 92, Y = p => 310 - p / max() * 250;
+  function draw() {
+    const i = +t.value, a = Math.min(Math.floor(i), 9), f = i - a, p = v[a] + (v[a + 1] - v[a]) * f;
+    const line = v.map((q, k) => (k ? 'L' : 'M') + X(k) + ' ' + Y(q)).join('');
+    $('lane').setAttribute('d', line); $('dash').setAttribute('d', line);
+    $('area').setAttribute('d', line + 'L960 320L40 320Z');
+    const slope = Math.atan2(Y(v[a + 1]) - Y(v[a]), 92) * 180 / Math.PI;
+    $('car').setAttribute('transform', `translate(${X(i)} ${Y(p) - 6}) rotate(${slope})`);
+    dispatchEvent(new CustomEvent('road', { detail: { v, i, years: D[cur].v.map((_, k) => D[cur].year + k) } }));
+    const year = Math.round(i), loss = v[0] - p;
+    $('yr').textContent = 'Nilai pada ' + (D[cur].year + year);
+    $('val').textContent = rp(p);
+    $('loss').textContent = i < .05 ? 'Titik awal: harga hari ini.' : (loss >= 0 ? 'Turun ' : 'Naik ') + rp(Math.abs(loss)) + ' (' + nf.format(Math.round(Math.abs(loss) / v[0] * 100)) + '%) dari hari ini';
+  }
+  function pick(n) {
+    cur = n; cancelAnimationFrame(frame);
+    btns.forEach((b, k) => b.setAttribute('aria-pressed', k === n));
+    $('go').search = new URLSearchParams({ brand: D[n].brand, model: D[n].model });
+    const from = [...v], to = D[n].v, start = performance.now();
+    const step = now => {
+      const k = calm ? 1 : Math.min((now - start) / 500, 1);
+      v = from.map((q, j) => q + (to[j] - q) * (1 - (1 - k) ** 3)); draw();
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    step(start);
+  }
+  $('ticks').innerHTML = D[0].v.map((_, k) => `<text x="${X(k)}" y="338">${D[0].year + k}</text>`).join('');
+  btns.forEach((b, k) => b.addEventListener('click', () => pick(k)));
+  t.addEventListener('input', draw);
+  const drag = e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1000;
+    t.value = Math.max(0, Math.min(10, (x - 40) / 92)); draw();
+  };
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); drag(e); });
+  svg.addEventListener('pointermove', e => { if (svg.hasPointerCapture(e.pointerId)) drag(e); });
+  pick(0);
+})();
+</script>
+{% endblock %}
